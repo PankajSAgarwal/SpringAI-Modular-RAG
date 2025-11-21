@@ -41,3 +41,31 @@ ChatClient chatClient(ChatClient.Builder chatClientBuilder, VectorStore vectorSt
     }
 ```
 ## Translating user query
+
+- If a German user were to ask , the question will first be translated to English by `TranslationQueryTransformer`. Then that will be given to `RewriteQueryTransformer` and be re-written to something more focussed.
+- Response will be in German as well
+```java
+@Bean
+ChatClient chatClient(ChatClient.Builder chatClientBuilder, VectorStore vectorStore) {
+    var advisor = RetrievalAugmentationAdvisor.builder()
+            .documentRetriever(VectorStoreDocumentRetriever.builder().vectorStore(vectorStore).build())
+            .queryTransformers(TranslationQueryTransformer.builder().chatClientBuilder(chatClientBuilder.build().mutate()).targetLanguage("English").build())
+            .build();
+    return chatClientBuilder
+            .defaultAdvisors(advisor)
+            .build();
+    }
+```
+
+- User Query in german
+```noformat
+http :8080/ask question="Was ist das Burger Force Field und wie kann ich es im Spiel Burger Battle spielen?" \
+gameTitle="Burger Battle" -b
+```
+- Response
+```noformat
+{
+    "answer": "Das Burger Force Field schützt deinen Burger jetzt vor allen Battle Cards. Es kann während deines Zuges gespielt werden.",
+    "gameTitle": "Burger Battle"
+}
+```
