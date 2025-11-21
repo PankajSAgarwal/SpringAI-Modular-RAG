@@ -69,3 +69,21 @@ gameTitle="Burger Battle" -b
     "gameTitle": "Burger Battle"
 }
 ```
+
+## Expanding user query
+- `MultiQueryExpander` expands an user query by creating multiple queries, each a different way of saying the original
+- if `numberOfQueries` is 5 then MultiQueryExpander produces 6 queries , 5 new queires and one original
+- To exclude original query use includeOriginal(false)
+```java
+@Bean
+ChatClient chatClient(ChatClient.Builder chatClientBuilder, VectorStore vectorStore) {
+    var advisor = RetrievalAugmentationAdvisor.builder()
+            .documentRetriever(VectorStoreDocumentRetriever.builder().vectorStore(vectorStore).build())
+            .queryExpander(MultiQueryExpander.builder().chatClientBuilder(chatClientBuilder.build().mutate()).numberOfQueries(5).includeOriginal(false).build())
+           // .queryTransformers(TranslationQueryTransformer.builder().chatClientBuilder(chatClientBuilder.build().mutate()).targetLanguage("English").build())
+            .build();
+    return chatClientBuilder
+            .defaultAdvisors(advisor)
+            .build();
+}
+```
